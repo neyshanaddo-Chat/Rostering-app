@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rostering App</title>
-  <meta name="theme-color" content="#ffffff" id="themeColor">
+  <meta name="theme-color" content="#127a37" id="themeColor">
   <script>
     // Apply saved light/dark choice before the page draws (no flash).
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
@@ -16,193 +16,118 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Rostering App">
-  <style>
-    /* The 3 site colours — change these to restyle everything */
-    :root {
-      --color-bg: #ffffff;      /* 1. background */
-      --color-text: #111111;    /* 2. text */
-      --color-accent: #2563eb;  /* 3. accent (highlights, buttons, lines) */
-    }
-    /* Dark mode: same 3 colours, swapped */
-    :root[data-theme="dark"] {
-      --color-bg: #111111;
-      --color-text: #ffffff;
-      --color-accent: #3b82f6;
-    }
-    html, body { margin: 0; height: 100%; background: var(--color-bg); }
-    body { font-family: system-ui, -apple-system, sans-serif; color: var(--color-text); }
-    #app { min-height: 100%; }
-    .header {
-      position: sticky; top: 0; z-index: 10;
-      background: var(--color-bg);
-      border-bottom: 3px solid var(--color-accent);
-      padding: calc(env(safe-area-inset-top) + 14px) 20px 14px;
-    }
-    .header { display: flex; align-items: center; }
-    .title { margin: 0; flex: 1; font-size: 22px; font-weight: 700; text-align: center; }
-    .header-spacer { width: 44px; }
-
-    /* Menu button */
-    .menu-btn {
-      width: 44px; height: 44px; padding: 0; border: 0; background: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; -webkit-appearance: none; appearance: none;
-    }
-    .menu-btn span { display: block; width: 26px; height: 3px; background: var(--color-text); border-radius: 2px; }
-
-    /* Sidebar */
-    .sidebar {
-      position: fixed; top: 0; left: 0; bottom: 0; z-index: 30;
-      width: min(280px, 80vw);
-      background: var(--color-bg);
-      border-right: 3px solid var(--color-accent);
-      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
-      box-sizing: border-box;
-      transform: translateX(-100%);
-      transition: transform 0.25s ease;
-    }
-    .sidebar.open { transform: translateX(0); }
-    .sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .sidebar-title { margin: 0; font-size: 18px; font-weight: 700; }
-    .close-btn {
-      width: 44px; height: 44px; border: 0; background: none; cursor: pointer;
-      font-size: 28px; line-height: 1; color: var(--color-text);
-    }
-    .backdrop {
-      position: fixed; inset: 0; z-index: 20;
-      background: rgba(0, 0, 0, 0.35);
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
-    }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
-
-    /* Menu links */
-    .nav-link {
-      display: block; padding: 14px 12px; margin-bottom: 4px;
-      border-radius: 10px; color: var(--color-text); text-decoration: none;
-      font-size: 17px; font-weight: 500;
-    }
-    .nav-link.active { background: var(--color-accent); color: var(--color-bg); }
-    .nav-divider { height: 1px; margin: 12px 0; background: var(--color-text); opacity: 0.12; }
-
-    /* Screens */
-    .screen { display: none; padding: 20px; }
-    .screen.active { display: block; }
-    .screen h2 { margin: 0 0 12px; font-size: 20px; }
-    .muted { opacity: 0.6; }
-
-    /* Settings rows */
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
-    .setting-label { font-size: 17px; font-weight: 500; }
-    .segmented { display: inline-flex; border: 2px solid var(--color-accent); border-radius: 10px; overflow: hidden; }
-    .segmented button {
-      border: 0; padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer;
-      background: var(--color-bg); color: var(--color-text);
-    }
-    .segmented button.active { background: var(--color-accent); color: #fff; }
-    .sub-heading { margin: 20px 0 6px; font-size: 17px; color: var(--color-accent); }
-    .sub-sub-heading { margin: 10px 0 4px; font-size: 15px; font-weight: 600; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <!-- Starter template. Site content goes inside #app. -->
+<body data-app="Rostering">
   <div id="app">
     <header class="header">
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <img src="icons/icon-192.png" alt="">
       <h1 class="title">Rostering App</h1>
-      <div class="header-spacer"></div>
+      <a class="cog" href="#settings" data-screen="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13M18.5 5.5l-13 13"/></g><circle cx="12" cy="12" r="7" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg></a>
     </header>
 
-    <!-- Home (main screen) -->
-    <main class="screen" id="screen-home"></main>
+    <main class="screen" id="screen-home">
+      <button type="button" class="btn solid wide" id="addBtn">+ Add shift</button>
+      <h2>Your shifts</h2>
+      <div class="screen-list" id="shifts"></div>
+    </main>
+
+    <section class="screen" id="screen-pay">
+      <div>
+        <h2>Holiday pay days</h2>
+        <p class="muted" id="payNote"></p>
+      </div>
+      <div class="screen-list" id="payDays"></div>
+    </section>
 
     <section class="screen" id="screen-settings">
-      <h2>Settings</h2>
-      <div class="setting-row">
-        <span class="setting-label">Appearance</span>
-        <div class="segmented" role="group" aria-label="Appearance">
-          <button type="button" data-theme-choice="light">Light</button>
-          <button type="button" data-theme-choice="dark">Dark</button>
+      <section class="card" id="yourApps">
+        <h2>Your apps</h2>
+        <p>Download them on this phone and they show your shifts by themselves.</p>
+        <div id="appCards"></div>
+      </section>
+      <section class="card" id="thisApp">
+        <h2>This app</h2>
+        <div id="install"></div>
+        <p class="muted small" id="aboutVersion"></p>
+      </section>
+      <section class="card">
+        <h2>Holiday pay</h2>
+        <div class="setting-row">
+          <label class="setting-label" for="stateSelect">Public holidays for</label>
+          <select class="select" id="stateSelect"></select>
         </div>
-      </div>
-    </section>
-
-    <section class="screen" id="screen-gallery">
-      <h2>Gallery</h2>
-      <p class="muted">No photos yet.</p>
-    </section>
-
-    <section class="screen" id="screen-values">
-      <h2>Our Values</h2>
-      <p class="muted">Values coming soon.</p>
-    </section>
-
-    <section class="screen" id="screen-contact">
-      <h2>Contact Us</h2>
-      <h3 class="sub-heading">Where to find us</h3>
-      <h4 class="sub-sub-heading">Location</h4>
-      <p class="muted">Address coming soon.</p>
-    </section>
-
-    <section class="screen" id="screen-about">
-      <h2>About</h2>
-      <p>Rostering App — a short description goes here.</p>
-      <p class="muted" id="aboutVersion"></p>
+      </section>
+      <section class="card">
+        <h2>Look</h2>
+        <div class="setting-row">
+          <span class="setting-label">Appearance</span>
+          <div class="segmented" role="group" aria-label="Appearance">
+            <button type="button" data-theme-choice="light">Light</button>
+            <button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 
-  <div class="backdrop" id="backdrop"></div>
-  <nav class="sidebar" id="sidebar" aria-label="Menu" aria-hidden="true">
-    <div class="sidebar-top">
-      <h2 class="sidebar-title">Menu</h2>
-      <button class="close-btn" id="closeBtn" aria-label="Close menu">&times;</button>
-    </div>
-    <a class="nav-link" href="#home" data-screen="home">Home</a>
-    <a class="nav-link" href="#gallery" data-screen="gallery">Gallery</a>
-    <a class="nav-link" href="#values" data-screen="values">Our Values</a>
-    <a class="nav-link" href="#contact" data-screen="contact">Contact Us</a>
-
-    <div class="nav-divider"></div>
-    <a class="nav-link" href="#settings" data-screen="settings">Settings</a>
-    <a class="nav-link" href="#about" data-screen="about">About</a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#home" data-screen="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.500V12l3.5 2.5"/></svg>Shifts</a>
+    <a href="#pay" data-screen="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.600L19 19M19 5l-1.4 1.400M6.4 17.600L5 19"/></svg>Holiday pay</a>
   </nav>
 
-  <script>
-    // ---- Sidebar open / close ----
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('backdrop');
-    const menuBtn = document.getElementById('menuBtn');
-    function setMenu(open) {
-      sidebar.classList.toggle('open', open);
-      backdrop.classList.toggle('open', open);
-      menuBtn.setAttribute('aria-expanded', open);
-      sidebar.setAttribute('aria-hidden', !open);
-    }
-    menuBtn.addEventListener('click', () => setMenu(true));
-    document.getElementById('closeBtn').addEventListener('click', () => setMenu(false));
-    backdrop.addEventListener('click', () => setMenu(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  <dialog class="sheet" id="shiftDlg" aria-labelledby="shiftHead">
+    <div class="sheet-head"><h2 id="shiftHead"></h2><button type="button" class="btn" id="fCancel">Close</button></div>
+    <form class="form" id="shiftForm" novalidate>
+      <div class="jobs" id="fJobs" role="group" aria-label="Which job?"></div>
+      <label id="fTitleRow">What kind of work? <input id="fTitle" maxlength="110" autocomplete="off"></label>
+      <label>Date <input id="fDate" type="date"></label>
+      <div class="two">
+        <label>Start <input id="fTime" type="time"></label>
+        <label>End <input id="fEnd" type="time"></label>
+      </div>
+      <p id="fHint" aria-live="polite"></p>
+      <label>Notes <textarea id="fNotes" rows="2" maxlength="1000"></textarea></label>
+      <p class="muted" id="fFrom"></p>
+      <p class="error" id="fError" role="alert"></p>
+      <button type="submit" class="btn solid wide">Save</button>
+      <button type="button" class="btn wide" id="fDelete">Delete</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" class="btn" id="toastUndo">Undo</button><a class="btn" id="toastCal" href="https://neyshanaddo-chat.github.io/Calander-app/">Calendar</a></div>
 
-    // ---- Screens (must match the screen-<name> ids and menu links) ----
-    const SCREENS = ['home', 'gallery', 'values', 'contact', 'settings', 'about'];
+  <script>
+    // ---- Screens (must match the screen-<name> ids and the bottom bar) ----
+    const SCREENS = ['home', 'pay', 'settings'];
+    // Older links from the other apps open the right part of Settings.
+    const PARTS = { apps: 'yourApps', download: 'thisApp', beta: 'thisApp', about: 'thisApp' };
     function showScreen() {
       let name = location.hash.slice(1);
+      // Calendar and Mini Me open  #add?date=YYYY-MM-DD  to add a shift on that day.
+      if (name.startsWith('add?')) {
+        const date = new URLSearchParams(name.slice(4)).get('date');
+        history.replaceState(null, '', location.pathname + location.search + '#home');
+        name = 'home';
+        if (window.rosterApp) window.rosterApp.add(date);
+        else window.pendingAdd = { date }; // roster.js picks this up when it loads
+      }
+      const part = PARTS[name];
+      if (part) name = 'settings';
       if (!SCREENS.includes(name)) name = 'home';
       SCREENS.forEach((s) => document.getElementById('screen-' + s).classList.toggle('active', s === name));
-      document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.screen === name));
-      setMenu(false);
+      document.querySelectorAll('[data-screen]').forEach((a) => {
+        if (a.dataset.screen === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
       window.scrollTo(0, 0);
+      if (part) document.getElementById(part).scrollIntoView();
     }
     window.addEventListener('hashchange', showScreen);
-    document.querySelectorAll('.nav-link').forEach((a) => a.addEventListener('click', () => setMenu(false)));
     showScreen();
 
     // ---- Light / dark mode ----
     function applyTheme(theme) {
       if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
       else delete document.documentElement.dataset.theme;
-      document.getElementById('themeColor').setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff');
       document.querySelectorAll('[data-theme-choice]').forEach((b) =>
         b.classList.toggle('active', b.dataset.themeChoice === theme));
       try { localStorage.setItem('theme', theme); } catch (_) {}
@@ -212,10 +137,15 @@
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   </script>
 
+  <script src="apps.js"></script>
+  <script src="paydays.js"></script>
+  <script src="roster.js"></script>
+  <script src="download.js"></script>
+
   <script>
     // ---- Auto-update: when a new version is published, the app reloads itself quietly ----
     // APP_VERSION must match version.json — bump both on every change.
-    const APP_VERSION = '2';
+    const APP_VERSION = '3';
     document.getElementById('aboutVersion').textContent = 'Version ' + APP_VERSION;
     const VERSION_URL = 'version.json';
 
@@ -237,7 +167,7 @@
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js');
-      let reloaded = false;
+      let reloaded = !navigator.serviceWorker.controller; // first visit: nothing old to replace, and a reload would close an open form
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!reloaded) { reloaded = true; location.reload(); }
       });
