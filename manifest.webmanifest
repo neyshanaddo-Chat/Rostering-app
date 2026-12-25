@@ -1,6 +1,7 @@
 {
   "name": "Rostering App",
   "short_name": "Rostering",
+  "id": "/Rostering-app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
