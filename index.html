@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rostering App</title>
-  <meta name="theme-color" content="#ffffff" id="themeColor">
+  <meta name="theme-color" content="#127a37" id="themeColor">
   <script>
     // Apply saved light/dark choice before the page draws (no flash).
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
@@ -16,212 +16,73 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Rostering App">
-  <style>
-    /* The 3 site colours — change these to restyle everything */
-    :root {
-      --color-bg: #ffffff;      /* 1. background */
-      --color-text: #111111;    /* 2. text */
-      --color-accent: #2563eb;  /* 3. accent (highlights, buttons, lines) */
-    }
-    /* Dark mode: same 3 colours, swapped */
-    :root[data-theme="dark"] {
-      --color-bg: #111111;
-      --color-text: #ffffff;
-      --color-accent: #3b82f6;
-    }
-    html, body { margin: 0; height: 100%; background: var(--color-bg); }
-    body { font-family: system-ui, -apple-system, sans-serif; color: var(--color-text); }
-    #app { min-height: 100%; }
-    .header {
-      position: sticky; top: 0; z-index: 10;
-      background: var(--color-bg);
-      border-bottom: 3px solid var(--color-accent);
-      padding: calc(env(safe-area-inset-top) + 14px) 20px 14px;
-    }
-    .header { display: flex; align-items: center; }
-    .title { margin: 0; flex: 1; font-size: 22px; font-weight: 700; text-align: center; }
-    .header-spacer { width: 44px; }
-
-    /* Menu button */
-    .menu-btn {
-      width: 44px; height: 44px; padding: 0; border: 0; background: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; -webkit-appearance: none; appearance: none;
-    }
-    .menu-btn span { display: block; width: 26px; height: 3px; background: var(--color-text); border-radius: 2px; }
-
-    /* Sidebar */
-    .sidebar {
-      position: fixed; top: 0; left: 0; bottom: 0; z-index: 30;
-      width: min(280px, 80vw);
-      background: var(--color-bg);
-      border-right: 3px solid var(--color-accent);
-      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
-      box-sizing: border-box;
-      transform: translateX(-100%);
-      transition: transform 0.25s ease;
-    }
-    .sidebar.open { transform: translateX(0); }
-    .sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .sidebar-title { margin: 0; font-size: 18px; font-weight: 700; }
-    .close-btn {
-      width: 44px; height: 44px; border: 0; background: none; cursor: pointer;
-      font-size: 28px; line-height: 1; color: var(--color-text);
-    }
-    .backdrop {
-      position: fixed; inset: 0; z-index: 20;
-      background: rgba(0, 0, 0, 0.35);
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
-    }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
-
-    /* Menu links */
-    .nav-link {
-      display: block; padding: 14px 12px; margin-bottom: 4px;
-      border-radius: 10px; color: var(--color-text); text-decoration: none;
-      font-size: 17px; font-weight: 500;
-    }
-    .nav-link.active { background: var(--color-accent); color: var(--color-bg); }
-    .nav-divider { height: 1px; margin: 12px 0; background: var(--color-text); opacity: 0.12; }
-
-    /* Screens */
-    .screen { display: none; padding: 20px; }
-    .screen.active { display: block; }
-    .screen h2 { margin: 0 0 12px; font-size: 20px; }
-    .muted { opacity: 0.6; }
-
-    /* Settings rows */
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
-    .setting-label { font-size: 17px; font-weight: 500; }
-    .segmented { display: inline-flex; border: 2px solid var(--color-accent); border-radius: 10px; overflow: hidden; }
-    .segmented button {
-      border: 0; padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer;
-      background: var(--color-bg); color: var(--color-text);
-    }
-    .segmented button.active { background: var(--color-accent); color: #fff; }
-    .sub-heading { margin: 20px 0 6px; font-size: 17px; color: var(--color-accent); }
-    .sub-sub-heading { margin: 10px 0 4px; font-size: 15px; font-weight: 600; }
-    /* Buttons, shifts and forms */
-    .btn { border: 2px solid var(--color-accent); border-radius: 10px; padding: 8px 14px; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: var(--color-bg); color: var(--color-accent); }
-    .btn.solid { background: var(--color-accent); color: #fff; }
-    .btn[hidden] { display: none; }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
-    .head h2 { margin: 0; }
-    .row-item { padding: 12px 14px; margin-bottom: 8px; border-left: 4px solid var(--color-accent); border-radius: 8px; background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg)); }
-    .row-title { font-weight: 700; overflow-wrap: anywhere; }
-    .row-meta { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; }
-    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .form { display: grid; gap: 10px; padding: 14px; margin: 8px 0 16px; border: 2px solid var(--color-accent); border-radius: 12px; }
-    .form[hidden] { display: none; }
-    .form label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; min-width: 0; }
-    .form input { font: inherit; font-size: 16px; padding: 8px 10px; min-width: 0; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-text) 35%, var(--color-bg)); background: var(--color-bg); color: var(--color-text); }
-    .form-row { display: flex; gap: 10px; }
-    .form-row > * { flex: 1; }
-    .select { font: inherit; font-size: 16px; padding: 8px 10px; max-width: 60%; border: 2px solid var(--color-accent); border-radius: 10px; background: var(--color-bg); color: var(--color-text); }
-    /* Pop-ups: the screen behind stays still */
-    html:has(dialog[open]), html:has(.sidebar.open), html:has(body.gated) { overflow: hidden; }
-    .sheet { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 0; border: 2px solid var(--color-accent); border-radius: 14px; background: var(--color-bg); color: var(--color-text); overflow-y: auto; overscroll-behavior: contain; }
-    .sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
-    .sheet .form { margin: 0; border: 0; padding: 16px; }
-    .sheet h3 { margin: 0; font-size: 19px; }
-    .jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .jobs[hidden], .form label[hidden], .btn[hidden] { display: none; }
-    .jobs .btn { min-height: 48px; }
-    .jobs .btn[aria-pressed="true"] { background: var(--color-accent); color: #fff; }
-    .form p { margin: 0; font-size: 14px; }
-    .form p:empty { display: none; }
-    .form .error { font-weight: 700; }
-    .form .error::before { content: '! '; color: var(--color-accent); }
-    .form-row label { min-width: 0; }
-    .form-actions { flex-wrap: wrap; }
-    .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 40; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--color-text); color: var(--color-bg); font-size: 15px; }
-    .toast[hidden] { display: none; }
-
-    .small { font-size: 14px; }
-    .btn { text-decoration: none; }
-    .form textarea { font: inherit; font-size: 16px; padding: 8px 10px; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-text) 35%, var(--color-bg)); background: var(--color-bg); color: var(--color-text); }
-    /* Download screen (download.js) */
-    .gate { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; background: var(--color-bg); }
-    .gate[hidden] { display: none; }
-    body.gated { overflow: hidden; }
-    .gate-icon { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 20%, transparent); }
-    .gate-title { margin: 6px 0 0; font-size: 28px; }
-    .gate-msg, .gate-steps { margin: 0; max-width: 340px; font-size: 16px; line-height: 1.4; }
-    .gate-steps:empty { display: none; }
-    .gate-btn { min-width: 220px; min-height: 52px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; background: var(--color-accent); color: #fff; cursor: pointer; }
-    .gate-btn[hidden] { display: none; }
-    .gate-stay { min-height: 44px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--color-text); text-decoration: underline; cursor: pointer; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body data-app="Rostering">
-  <!-- Starter template. Site content goes inside #app. -->
   <div id="app">
     <header class="header">
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
+      <img src="icons/icon-192.png" alt="">
       <h1 class="title">Rostering App</h1>
-      <div class="header-spacer"></div>
+      <a class="cog" href="#settings" data-screen="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="4.2" stroke-linecap="round"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13M18.5 5.5l-13 13"/></g><circle cx="12" cy="12" r="7" fill="currentColor"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg></a>
     </header>
 
-    <!-- Home (main screen) -->
     <main class="screen" id="screen-home">
-      <div class="wrap">
-        <div class="head"><h2>Shifts</h2><button type="button" class="btn solid" id="addBtn">+ Add shift</button></div>
-        <div id="shifts"></div>
-        <h2 style="margin-top:28px">Holiday pay days</h2>
-        <p class="muted small" id="payNote"></p>
-        <div id="payDays"></div>
-      </div>
+      <button type="button" class="btn solid wide" id="addBtn">+ Add shift</button>
+      <h2>Your shifts</h2>
+      <div class="screen-list" id="shifts"></div>
     </main>
 
+    <section class="screen" id="screen-pay">
+      <div>
+        <h2>Holiday pay days</h2>
+        <p class="muted" id="payNote"></p>
+      </div>
+      <div class="screen-list" id="payDays"></div>
+    </section>
+
     <section class="screen" id="screen-settings">
-      <h2>Settings</h2>
-      <div class="setting-row">
-        <span class="setting-label">Appearance</span>
-        <div class="segmented" role="group" aria-label="Appearance">
-          <button type="button" data-theme-choice="light">Light</button>
-          <button type="button" data-theme-choice="dark">Dark</button>
+      <section class="card" id="yourApps">
+        <h2>Your apps</h2>
+        <p>Download them on this phone and they show your shifts by themselves.</p>
+        <div id="appCards"></div>
+      </section>
+      <section class="card" id="thisApp">
+        <h2>This app</h2>
+        <div id="install"></div>
+        <p class="muted small" id="aboutVersion"></p>
+      </section>
+      <section class="card">
+        <h2>Holiday pay</h2>
+        <div class="setting-row">
+          <label class="setting-label" for="stateSelect">Public holidays for</label>
+          <select class="select" id="stateSelect"></select>
         </div>
-      </div>
-      <div class="setting-row">
-        <label class="setting-label" for="stateSelect">Public holidays for</label>
-        <select class="select" id="stateSelect"></select>
-      </div>
-    </section>
-
-    <section class="screen" id="screen-gallery">
-      <h2>Gallery</h2>
-      <p class="muted">No photos yet.</p>
-    </section>
-
-    <section class="screen" id="screen-values">
-      <h2>Our Values</h2>
-      <p class="muted">Values coming soon.</p>
-    </section>
-
-    <section class="screen" id="screen-contact">
-      <h2>Contact Us</h2>
-      <h3 class="sub-heading">Where to find us</h3>
-      <h4 class="sub-sub-heading">Location</h4>
-      <p class="muted">Address coming soon.</p>
-    </section>
-
-    <section class="screen" id="screen-about">
-      <h2>About</h2>
-      <p>Your shifts and the public holidays that pay extra. Calendar and Mini Me show them by themselves when you use them in the same browser on this device.</p>
-      <p class="muted" id="aboutVersion"></p>
+      </section>
+      <section class="card">
+        <h2>Look</h2>
+        <div class="setting-row">
+          <span class="setting-label">Appearance</span>
+          <div class="segmented" role="group" aria-label="Appearance">
+            <button type="button" data-theme-choice="light">Light</button>
+            <button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 
+  <nav class="tabs" aria-label="Main">
+    <a href="#home" data-screen="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.500V12l3.5 2.5"/></svg>Shifts</a>
+    <a href="#pay" data-screen="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.600L19 19M19 5l-1.4 1.400M6.4 17.600L5 19"/></svg>Holiday pay</a>
+  </nav>
+
   <dialog class="sheet" id="shiftDlg" aria-labelledby="shiftHead">
+    <div class="sheet-head"><h2 id="shiftHead"></h2><button type="button" class="btn" id="fCancel">Close</button></div>
     <form class="form" id="shiftForm" novalidate>
-      <h3 id="shiftHead"></h3>
       <div class="jobs" id="fJobs" role="group" aria-label="Which job?"></div>
       <label id="fTitleRow">What kind of work? <input id="fTitle" maxlength="110" autocomplete="off"></label>
       <label>Date <input id="fDate" type="date"></label>
-      <div class="form-row">
+      <div class="two">
         <label>Start <input id="fTime" type="time"></label>
         <label>End <input id="fEnd" type="time"></label>
       </div>
@@ -229,76 +90,44 @@
       <label>Notes <textarea id="fNotes" rows="2" maxlength="1000"></textarea></label>
       <p class="muted" id="fFrom"></p>
       <p class="error" id="fError" role="alert"></p>
-      <div class="form-actions">
-        <button type="submit" class="btn solid">Save</button>
-        <button type="button" class="btn" id="fCancel">Cancel</button>
-        <button type="button" class="btn" id="fDelete">Delete</button>
-      </div>
+      <button type="submit" class="btn solid wide">Save</button>
+      <button type="button" class="btn wide" id="fDelete">Delete</button>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" class="btn" id="toastUndo">Undo</button><a class="btn" id="toastCal" href="https://neyshanaddo-chat.github.io/Calander-app/">Calendar</a></div>
 
-  <div class="backdrop" id="backdrop"></div>
-  <nav class="sidebar" id="sidebar" aria-label="Menu" aria-hidden="true">
-    <div class="sidebar-top">
-      <h2 class="sidebar-title">Menu</h2>
-      <button class="close-btn" id="closeBtn" aria-label="Close menu">&times;</button>
-    </div>
-    <a class="nav-link" href="#home" data-screen="home">Home</a>
-    <a class="nav-link" href="#gallery" data-screen="gallery">Gallery</a>
-    <a class="nav-link" href="#values" data-screen="values">Our Values</a>
-    <a class="nav-link" href="#contact" data-screen="contact">Contact Us</a>
-    <a class="nav-link" href="#download">Download</a>
-
-    <div class="nav-divider"></div>
-    <a class="nav-link" href="#settings" data-screen="settings">Settings</a>
-    <a class="nav-link" href="#about" data-screen="about">About</a>
-  </nav>
-
   <script>
-    // ---- Sidebar open / close ----
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('backdrop');
-    const menuBtn = document.getElementById('menuBtn');
-    function setMenu(open) {
-      sidebar.classList.toggle('open', open);
-      backdrop.classList.toggle('open', open);
-      menuBtn.setAttribute('aria-expanded', open);
-      sidebar.setAttribute('aria-hidden', !open);
-    }
-    menuBtn.addEventListener('click', () => setMenu(true));
-    document.getElementById('closeBtn').addEventListener('click', () => setMenu(false));
-    backdrop.addEventListener('click', () => setMenu(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-
-    // ---- Screens (must match the screen-<name> ids and menu links) ----
-    const SCREENS = ['home', 'gallery', 'values', 'contact', 'settings', 'about'];
+    // ---- Screens (must match the screen-<name> ids and the bottom bar) ----
+    const SCREENS = ['home', 'pay', 'settings'];
+    // Older links from the other apps open the right part of Settings.
+    const PARTS = { apps: 'yourApps', download: 'thisApp', beta: 'thisApp', about: 'thisApp' };
     function showScreen() {
       let name = location.hash.slice(1);
       // Calendar and Mini Me open  #add?date=YYYY-MM-DD  to add a shift on that day.
       if (name.startsWith('add?')) {
         const date = new URLSearchParams(name.slice(4)).get('date');
-        document.body.dataset.receiving = '1'; // the Download screen waits for this
         history.replaceState(null, '', location.pathname + location.search + '#home');
         name = 'home';
         if (window.rosterApp) window.rosterApp.add(date);
         else window.pendingAdd = { date }; // roster.js picks this up when it loads
       }
+      const part = PARTS[name];
+      if (part) name = 'settings';
       if (!SCREENS.includes(name)) name = 'home';
       SCREENS.forEach((s) => document.getElementById('screen-' + s).classList.toggle('active', s === name));
-      document.querySelectorAll('.nav-link').forEach((a) => a.classList.toggle('active', a.dataset.screen === name));
-      setMenu(false);
+      document.querySelectorAll('[data-screen]').forEach((a) => {
+        if (a.dataset.screen === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
       window.scrollTo(0, 0);
+      if (part) document.getElementById(part).scrollIntoView();
     }
     window.addEventListener('hashchange', showScreen);
-    document.querySelectorAll('.nav-link').forEach((a) => a.addEventListener('click', () => setMenu(false)));
     showScreen();
 
     // ---- Light / dark mode ----
     function applyTheme(theme) {
       if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
       else delete document.documentElement.dataset.theme;
-      document.getElementById('themeColor').setAttribute('content', theme === 'dark' ? '#111111' : '#ffffff');
       document.querySelectorAll('[data-theme-choice]').forEach((b) =>
         b.classList.toggle('active', b.dataset.themeChoice === theme));
       try { localStorage.setItem('theme', theme); } catch (_) {}
@@ -308,6 +137,7 @@
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   </script>
 
+  <script src="apps.js"></script>
   <script src="paydays.js"></script>
   <script src="roster.js"></script>
   <script src="download.js"></script>

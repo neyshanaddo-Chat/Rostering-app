@@ -131,9 +131,9 @@
     box.replaceChildren();
     // Yesterday's shift stays while it could still be going after midnight.
     const list = shifts().filter((s) => s.date >= today() || (s.date === addDays(today(), -1) && overnight(s)));
-    if (!list.length) box.append(el('p', 'muted', 'No shifts coming up.'));
+    if (!list.length) box.append(el('p', 'card muted', 'No shifts coming up.'));
     list.forEach((s) => {
-      const item = el('div', 'row-item'), h = Pay.on(s.date);
+      const item = el('div', 'card row-item shift'), h = Pay.on(s.date);
       item.append(el('div', 'row-title', longDay(s.date)), el('p', 'row-meta', s.title + ', ' + timeText(s)));
       if (h) item.append(el('p', 'row-meta', '$ Holiday pay day: ' + h.name + '. ' + h.note));
       const acts = el('div', 'form-actions');
@@ -147,7 +147,7 @@
     $('payNote').textContent = (st ? 'Public holidays for ' + Pay.STATES[st] + '. Change your state in Settings.' : 'Choose your state in Settings to see all of them.')
       + ' Check with your work which days pay extra.';
     Pay.next(today(), 8).forEach((h) => {
-      const item = el('div', 'row-item'), shift = all.find((s) => s.date === h.date), plan = Pay.plan(h.date);
+      const item = el('div', 'card row-item'), shift = all.find((s) => s.date === h.date), plan = Pay.plan(h.date);
       item.append(el('div', 'row-title', h.name), el('p', 'row-meta', longDay(h.date) + (h.note ? '. ' + h.note : '')));
       item.append(el('p', 'row-meta', shift ? '✓ You have a shift, ' + timeText(shift) : plan === 'asked' ? 'You asked for a shift' : plan === 'skip' ? 'Taking it off' : 'No shift yet'));
       if (!shift) {
@@ -168,8 +168,19 @@
   sel.value = Pay.state();
   sel.addEventListener('change', () => { Pay.setState(sel.value); render(); });
 
-  window.addEventListener('storage', render);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  // ---- Settings: the apps that show your shifts ----
+  const Apps = window.MyApps, linked = [Apps.byId('calendar'), Apps.byId('mini-me')];
+  function renderApps() {
+    const box = $('appCards'), open = !!box.querySelector('details[open]');
+    const addr = Apps.addresses(linked, renderApps);
+    addr.open = open;
+    box.replaceChildren(...linked.map((a) => { const item = el('div', 'item'); item.append(Apps.row(a)); return item; }), addr);
+    $('toastCal').href = Apps.url(linked[0]);
+  }
+  renderApps();
+
+  window.addEventListener('storage', () => { render(); renderApps(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); renderApps(); } });
   window.rosterApp = { add: (date) => open(null, isDate(date) ? date : '') };
   render();
   if (window.pendingAdd) window.rosterApp.add(window.pendingAdd.date);

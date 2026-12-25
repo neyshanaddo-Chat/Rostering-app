@@ -1,6 +1,6 @@
 // Service worker: keeps a downloaded copy for offline use,
 // but always prefers the newest version when online.
-const CACHE = 'rostering-v2'; // bump if cached files change shape
+const CACHE = 'rostering-v3'; // bump if cached files change shape
 const FILES = [
   './',
   'index.html',
@@ -8,6 +8,10 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'style.css',
+  'fonts/manrope.woff2',
+  'fonts/fredoka.woff2',
+  'apps.js',
   'paydays.js',
   'roster.js',
   'download.js'
